@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WHO FCTC Policy Case Finder</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f6f4;color:#172e29;font:1rem/1.55 system-ui,sans-serif}
+header{background:#173d35;color:white;padding:2rem max(1rem,calc((100vw - 68rem)/2))}
+h1{line-height:1.15;margin:0}
+main{max-width:70rem;margin:auto;padding:1rem}
+section,article{background:white;border:1px solid #cbd9d3;border-radius:.65rem;padding:1rem;margin-bottom:1rem}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:1rem}
+label{display:grid;gap:.3rem;font-weight:600}
+input,select{font:inherit;width:100%;padding:.55rem;border:1px solid #788e84;border-radius:.35rem;background:white;color:inherit}
+h2,h3{line-height:1.2}
+a{color:#145c4e}
+.links{display:flex;flex-wrap:wrap;gap:.7rem 1.2rem}
+small{font-size:.9rem}
+</style>
+<header>
+<h1>WHO FCTC Policy Case Finder</h1>
+<p>Policy milestones from 1 January 2025 to 31 December 2026</p>
+</header>
+<main>
+<section aria-label="Case filters">
+<div class="filters">
+<label>Calendar year<select id="year"><option value="">2025 and 2026</option><option>2025</option><option>2026</option></select></label>
+<label>WHO FCTC article<select id="article"><option value="">All 16 entries</option></select></label>
+<label>Milestone<select id="stage"><option value="">Any milestone</option><option>Adoption</option><option>Entry into force</option><option>Implementation</option><option>Evaluation</option><option>Proposal</option><option>Court decision</option></select></label>
+<label>Country or keyword<input type="search" id="keyword" placeholder="e.g. Maldives"></label>
+</div>
+</section>
+<section>
+<h2>Find new cases online</h2>
+<p>Uses the chosen year, article, and keywords. Search dates apply to indexed material. Check the underlying policy milestone against the source before adding a case.</p>
+<div id="discovery" class="links"></div>
+</section>
+<h2>Documented cases</h2>
+<p id="count" role="status"></p>
+<div id="results"></div>
+</main>
+<script>
+const topics = [
+  ["5.1", "National strategies, plans and programmes", '"tobacco control strategy" OR "tobacco control action plan"'],
+  ["5.2", "Coordination, focal points and measures", '"tobacco control focal point" OR "national coordinating mechanism" OR "tobacco control committee" OR "tobacco control law"'],
+  ["5.3", "Tobacco industry interference", '"industry interference" OR "conflict of interest" OR "Article 5.3"'],
+  ["6", "Price and tax measures", '"tobacco excise" OR "cigarette tax" OR "tobacco taxation"'],
+  ["8", "Protection from tobacco smoke", '"smoke-free" OR "smoking ban"'],
+  ["9", "Contents and emissions", '"tobacco product standards" OR "cigarette ingredients" OR "tobacco emissions"'],
+  ["10", "Product disclosures", '"tobacco product disclosure" OR "ingredient reporting"'],
+  ["11", "Packaging and labelling", '"plain packaging" OR "graphic health warnings" OR "health promotion inserts"'],
+  ["12", "Education and public awareness", '"tobacco awareness campaign" OR "anti-smoking campaign" OR "tobacco control training"'],
+  ["13", "Advertising, promotion and sponsorship", '"tobacco advertising" OR "tobacco sponsorship" OR "tobacco marketing"'],
+  ["14", "Dependence and cessation", '"smoking cessation" OR quitline OR "tobacco dependence treatment"'],
+  ["15", "Illicit trade", '"illicit tobacco" OR "tobacco track and trace"'],
+  ["16", "Sales to and by minors", '"tobacco age of sale" OR "generational tobacco ban" OR "sales to minors"'],
+  ["17", "Economically viable alternatives", '"tobacco growers" OR "alternative livelihoods" OR "crop substitution"'],
+  ["18", "Environment and health", '"tobacco farming pollution" OR "tobacco worker health" OR "cigarette butt waste"'],
+  ["19", "Liability", '"tobacco litigation" OR "tobacco industry liability" OR "tobacco compensation"']
+];
+const cases = [
+  {
+    place: "Maldives", title: "Generational tobacco restrictions",
+    articles: ["16"],
+    summary: "The amendment prohibits tobacco sales to, purchase by, and use by people born on or after 1 January 2007. Article 16 is a thematic tag for the age-related sale provisions.",
+    milestones: [["Adoption", "2025-05-21"], ["Entry into force", "2025-11-01"]],
+    sources: [
+      ["Government · Presidential ratification", "https://presidency.gov.mv/Press/Article/33779"],
+      ["Government · Ministry of Health commencement notice", "https://health.gov.mv/storage/uploads/kobg5Xw8/c6vxsq6f.pdf"],
+      ["UNICEF · Survey on youth tobacco use", "https://www.unicef.org/maldives/media/4636/file/2025%20UNICEF%20Maldives%20-%20Survey%20on%20Tobacco%20Use%20among%20Young%20People%20in%20Maldives.pdf"]
+    ]
+  },
+  {
+    place: "Maldives", title: "Advertising, promotion and sponsorship restrictions",
+    articles: ["13"], summary: "The President’s Office reported that the Second Amendment to the Tobacco Control Act bans tobacco advertising, sponsorship and promotional activities.",
+    milestones: [["Adoption", "2025-05-21"], ["Entry into force", "2025-11-01"]],
+    sources: [["Government · Announcement of the amendment", "https://presidency.gov.mv/Press/Article/33779"]]
+  },
+  {
+    place: "Maldives", title: "Public awareness campaign for a tobacco-free generation",
+    articles: ["12"], summary: "A 24-hour torch relay across islands formed part of a public awareness campaign around the introduction of the generational tobacco ban.",
+    milestones: [["Implementation", "2025-10-31"]],
+    sources: [
+      ["WHO Maldives · Campaign and torch run", "https://www.who.int/maldives/news/detail/31-10-2025-passing-the-torch-to-a-tobacco-free-generation"],
+      ["Government · Account of the President’s earlier public X message", "https://presidency.gov.mv/Press/Article/33869"]
+    ]
+  },
+  {
+    place: "Australia", title: "Retail compliance deadline for updated tobacco packaging",
+    articles: ["11"], summary: "The Department of Health’s guidance specifies a 1 July 2025 deadline for tobacco products and retail packaging to meet updated requirements, including health promotion inserts where applicable.",
+    milestones: [["Implementation", "2025-07-01"]],
+    sources: [["Government · Tobacco packaging guidance", "https://www.health.gov.au/sites/default/files/2025-06/guide-to-tobacco-packaging-requirements.pdf"]]
+  },
+  {
+    place: "United Kingdom", title: "Tobacco and Vapes Act receives Royal Assent",
+    articles: ["8", "9", "10", "13", "16"], summary: "The Act includes tobacco age-of-sale provisions and powers on smoke-free places, product and information requirements, and advertising and promotion. Commencement varies by provision.",
+    milestones: [["Adoption", "2026-04-29"]],
+    sources: [
+      ["Legislation · Act as enacted", "https://www.legislation.gov.uk/ukpga/2026/18/contents/enacted"],
+      ["Parliament · Royal Assent", "https://www.parliament.uk/business/news/2026/april-2026/tobacco-and-vapes-bill-lords-conisderaton-of-commons-amendments/"],
+      ["Civil society · Action on Smoking and Health", "https://ash.org.uk/media-centre/news/press-releases/historic-smokefree-generation-law-will-protect-4-million-young-people-from-tobacco-addiction-in-just-5-years"]
+    ]
+  }
+];
+const byId = id => document.getElementById(id);
+const year = byId("year");
+const article = byId("article");
+const stage = byId("stage");
+const keyword = byId("keyword");
+for (const [number, label] of topics) article.add(new Option(number + " · " + label, number));
+function make(tag, label) {
+  const element = document.createElement(tag);
+  element.textContent = label;
+  return element;
+}
+function link(label, url) {
+  const anchor = make("a", label);
+  anchor.href = url;
+  anchor.target = "_blank";
+  anchor.rel = "noopener noreferrer";
+  return anchor;
+}
+function discover() {
+  const topic = topics.find(([number]) => number === article.value);
+  const terms = ["tobacco", topic ? "(" + topic[2] + ")" : '"tobacco control"', keyword.value.trim()].join(" ").trim();
+  const firstYear = year.value || "2025";
+  const lastYear = year.value || "2026";
+  const dates = " after:" + (Number(firstYear) - 1) + "-12-31 before:" + (Number(lastYear) + 1) + "-01-01";
+  const google = query => "https://www.google.com/search?q=" + encodeURIComponent(query);
+  const dateQuery = ' ("' + firstYear + '"[Date - Publication] : "' + lastYear + '"[Date - Publication])';
+  const pubmedTopic = topic ? "(" + topic[2] + ") AND " : "";
+  byId("discovery").replaceChildren(
+    link("Open web", google(terms + dates)),
+    link("Government and legal records", google(terms + ' ("official gazette" OR legislation OR ministry OR parliament OR court)' + dates)),
+    link("News", google(terms + dates) + "&tbm=nws"),
+    link("Journals · PubMed", "https://pubmed.ncbi.nlm.nih.gov/?term=" + encodeURIComponent(pubmedTopic + "tobacco " + keyword.value.trim() + " AND" + dateQuery)),
+    link("Reports and civil society", google(terms + ' (report OR briefing OR NGO OR university)' + dates)),
+    link("Public social posts", google(terms + " (site:x.com OR site:linkedin.com/posts OR site:facebook.com OR site:youtube.com)" + dates)),
+    link("WHO FCTC sources", google(terms + " site:fctc.who.int" + dates))
+  );
+}
+function qualifies([type, date]) {
+  const firstYear = year.value || "2025";
+  const lastYear = year.value || "2026";
+  return date >= firstYear + "-01-01" && date <= lastYear + "-12-31" &&
+    (!stage.value || stage.value === type);
+}
+function render() {
+  discover();
+  const search = keyword.value.trim().toLowerCase();
+  const matches = cases.filter(item =>
+    (!article.value || item.articles.includes(article.value)) &&
+    item.milestones.some(qualifies) &&
+    [item.place, item.title, item.summary].join(" ").toLowerCase().includes(search)
+  );
+  byId("count").textContent = matches.length > 0
+    ? matches.length + (matches.length === 1 ? " documented case" : " documented cases")
+    : "No recorded cases match. Use the online searches to look for candidates.";
+  byId("results").replaceChildren(...matches.map(item => {
+    const card = make("article", "");
+    const sources = make("div", "");
+    sources.className = "links";
+    sources.append(...item.sources.map(([label, url]) => link(label, url)));
+    card.append(
+      make("h3", item.place + " · " + item.title),
+      make("p", "WHO FCTC relevance · " + item.articles.join(", ")),
+      make("p", item.summary),
+      make("p", item.milestones.map(([type, date]) => type + " · " + date).join(" | ")),
+      sources
+    );
+    return card;
+  }));
+}
+for (const control of [year, article, stage]) control.addEventListener("change", render);
+keyword.addEventListener("input", render);
+render();
+</script>
+</html>
